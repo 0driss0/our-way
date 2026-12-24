@@ -1,6 +1,6 @@
 // Guarda la app para abrirla sin conexión. Los datos los guarda Firestore aparte.
 const CACHE = 'our-way-1';
-const APP = ['./', 'estilo.css', 'app.js', 'datos.js', 'util.js', 'cielo.js', 'manifest.webmanifest', 'icono-180.png',
+const APP = ['./', 'estilo.css', 'app.js', 'datos.js', 'util.js', 'cielo.js', 'manifest.webmanifest', 'icono-180.png', 'bubu-dudu.webp',
   ...['app', 'auth', 'firestore'].map(m => `https://www.gstatic.com/firebasejs/13.5.1/firebase-${m}.js`)];
 
 self.addEventListener('install', ev => ev.waitUntil(caches.open(CACHE).then(c => c.addAll(APP)).then(() => self.skipWaiting())));

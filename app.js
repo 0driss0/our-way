@@ -43,24 +43,18 @@ function tema() {
   $('meta[name=theme-color]').content = t === 'noche' ? '#101C35' : '#F6F7FE';
 }
 
-/* ---------- Sauce ---------- */
-const RAMAS = [[22, 100], [36, 128], [51, 112], [66, 140], [134, 138], [149, 114], [164, 126], [178, 98]];
-const HUECOS = RAMAS.flatMap(([x, fin]) => Array.from({ length: Math.floor((fin - 84) / 8) + 1 }, (_, i) => [x + (i % 2 ? 3 : -3), 84 + i * 8]));
-// 11 no comparte divisores con el total de huecos: reparte las luces por todo el árbol sin repetir.
-const LUCES = HUECOS.map((_, i) => HUECOS[i * 11 % HUECOS.length]);
+/* ---------- Bubu y Dudu ---------- */
+const HUECOS = Array.from({ length: 39 }, (_, i) => [10 + i % 13 * 15, 10 + Math.floor(i / 13) * 13 + 3 * Math.sin(i * 2)]);
+// Empieza en el centro; 11 no comparte divisores con 39, así que reparte los corazones sin repetir.
+const CORAZONES = HUECOS.map((_, i) => HUECOS[(19 + i * 11) % HUECOS.length]);
 
-function sauce(luces) {
+function bubuDudu(corazones) {
   const p = pareja();
   const cielo = p.instante ? `<g class="noche" transform="translate(100 80) scale(1.25)">${svgCielo(p.instante, p.lat, p.lon, false)}</g>` : '';
-  return `<svg class="sauce" viewBox="0 0 200 176" role="img" aria-label="Vuestro sauce, con ${luces} ${luces === 1 ? 'luz encendida' : 'luces encendidas'}">${cielo}
-<ellipse cx="100" cy="162" rx="80" ry="11" fill="var(--cielo)"/>
-<path d="M91 78Q98 120 82 160H120Q106 120 111 78Z" fill="var(--tronco)"/>
-<g stroke-width="15" stroke-linecap="round">${RAMAS.map(([x, y], i) => `<path d="M${x} 72V${y}" stroke="var(--hoja${i % 2 ? 1 : 2})"/>`).join('')}</g>
-<path d="M14 72Q14 38 50 34Q66 8 100 10Q134 8 150 34Q186 38 186 72Q168 86 152 74Q134 90 118 78Q100 92 82 78Q66 90 48 74Q32 86 14 72Z" fill="var(--copa)"/>
-<g fill="#1D1F5A"><circle cx="84" cy="50" r="3.5"/><circle cx="116" cy="50" r="3.5"/></g>
-<path d="M94 55Q100 62 106 55" stroke="#1D1F5A" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-<g fill="#F3A9D0"><circle cx="75" cy="58" r="5"/><circle cx="125" cy="58" r="5"/></g>
-${LUCES.slice(0, luces).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="var(--luz)" opacity=".3"/><circle cx="${x}" cy="${y}" r="2.6" fill="var(--luz)"/>`).join('')}</svg>`;
+  return `<svg class="ositos" viewBox="0 0 200 168" role="img" aria-label="Bubu y Dudu, con ${corazones} ${corazones === 1 ? 'corazón' : 'corazones'}">${cielo}
+<ellipse cx="100" cy="154" rx="86" ry="10" fill="var(--cielo)"/>
+<image href="bubu-dudu.webp" x="7" y="50" width="186" height="107.7"/>
+${CORAZONES.slice(0, corazones).map(([x, y]) => `<path transform="translate(${x} ${y.toFixed(1)})" d="M0 5C-8 0 -6 -5 -3 -5Q-1 -5 0 -3Q1 -5 3 -5C6 -5 8 0 0 5Z" fill="#EC6A80"/>`).join('')}</svg>`;
 }
 
 /* ---------- Pantallas ---------- */
@@ -75,9 +69,9 @@ const filaPlan = p => `<div class="carta fila"><button class="marca" role="check
 const PANTALLAS = {
   inicio() {
     const p = pareja(), hoy = isoDia();
-    const luces = e.sitios.filter(s => s.visitado && media(s.votos)).length;
+    const corazones = e.sitios.filter(s => s.visitado && media(s.votos)).length;
     const prox = e.planes.filter(x => !x.hecho && x.fecha >= hoy).sort(porFecha)[0];
-    return `<div class="portada">${cabecera('Our Way', `<button data-a="ajustes" aria-label="Ajustes">${ico('ajustes')}</button>`)}${sauce(luces)}
+    return `<div class="portada">${cabecera('Our Way', `<button data-a="ajustes" aria-label="Ajustes">${ico('ajustes')}</button>`)}${bubuDudu(corazones)}
 ${p.fecha ? `<button class="dias" data-a="cielo">${p.foto ? `<img alt="Nuestra foto" data-foto="pareja" data-v="${p.foto}">` : ''}<span>${diasEntre(p.fecha, hoy).toLocaleString('es')} días juntos<small>Ver nuestro cielo</small></span></button>`
     : e.listas.has('ajustes') ? '<button class="boton dos" data-a="ajustes">Poner nuestra fecha</button>' : ''}</div>
 ${prox ? `<button class="carta fila" data-a="plan" data-id="${prox.id}">${ico('cal')}<span class="txt">${esc(prox.titulo)}<small>${fechaBonita(prox.fecha)}${prox.hora ? `, ${prox.hora}` : ''}</small></span></button>` : ''}
@@ -98,7 +92,7 @@ ${prox ? `<button class="carta fila" data-a="plan" data-id="${prox.id}">${ico('c
     return `${cabecera('Planes')}<div class="carta"><div class="cab" style="margin:0"><button data-a="mes" data-id="-1" aria-label="Mes anterior">${ico('atras')}</button><span class="r">${fechaBonita(e.mes + '-01', { month: 'long', year: 'numeric' })}</span><button data-a="mes" data-id="1" aria-label="Mes siguiente"><span style="transform:scaleX(-1)">${ico('atras')}</span></button></div>
 <div class="cal">${[...'LMXJVSD'].map(d => `<span aria-hidden="true">${d}</span>`).join('')}${'<i></i>'.repeat((new Date(a, m - 1, 1).getDay() + 6) % 7)}${celdas}</div></div>
 <button class="boton" data-a="plan">Añadir plan</button>
-${e.dia ? `<h2>${fechaBonita(e.dia)}</h2>` : ''}${pend.map(filaPlan).join('') || nada(e.dia ? 'Nada este día todavía.' : 'Apuntad aquí lo que os apetezca hacer, con fecha o sin ella.')}
+${e.dia ? `<h2>${fechaBonita(e.dia)}</h2>` : ''}${pend.map(filaPlan).join('') || nada(e.dia ? 'Nada este día todavía.' : 'Apunta aquí lo que te apetezca hacer, con fecha o sin ella.')}
 ${hechos.length ? `<details id="hechos"><summary>Hechos (${hechos.length})</summary>${hechos.reverse().map(filaPlan).join('')}</details>` : ''}`;
   },
 
@@ -107,7 +101,7 @@ ${hechos.length ? `<details id="hechos"><summary>Hechos (${hechos.length})</summ
     const con = e.viajes.filter(v => v.desde).sort((a, b) => b.desde.localeCompare(a.desde)), ideas = e.viajes.filter(v => !v.desde);
     return `${cabecera('Viajes')}<button class="boton" data-a="viaje">Añadir viaje</button>
 ${con.length ? `<h2>Con fechas</h2>${con.map(fila).join('')}` : ''}${ideas.length ? `<h2>Ideas</h2>${ideas.map(fila).join('')}` : ''}
-${e.viajes.length ? '' : nada('¿A dónde os gustaría ir? Guardad la idea y ponedle fechas cuando la planeéis.')}`;
+${e.viajes.length ? '' : nada('¿A dónde te gustaría ir? Guarda la idea y ponle fechas cuando la planees.')}`;
   },
 
   sitios() {
@@ -116,7 +110,7 @@ ${e.viajes.length ? '' : nada('¿A dónde os gustaría ir? Guardad la idea y pon
     return `${cabecera('Sitios')}<div class="seg"><button data-a="seg" data-id="" aria-pressed="${!e.visitados}">Por probar</button><button data-a="seg" data-id="1" aria-pressed="${e.visitados}">Visitados</button></div>
 <button class="boton" data-a="sitio">Añadir sitio</button>
 ${lista.map(s => `<button class="carta fila" data-a="abrir" data-id="${s.id}">${ico(s.tipo === 'comer' ? 'comer' : 'pin')}<span class="txt">${esc(s.nombre)}<small>${s.visitado ? fechaBonita(s.visitado, { day: 'numeric', month: 'long', year: 'numeric' }) : s.tipo === 'comer' ? 'Para comer' : 'Para visitar'}</small></span>${media(s.votos) ? nota(media(s.votos)) : ''}</button>`).join('')
-    || nada(e.visitados ? 'Cuando vayáis a un sitio y lo valoréis, se encenderá una luz en vuestro sauce.' : 'Guardad restaurantes y lugares que queráis conocer.')}`;
+    || nada(e.visitados ? 'Cuando valores un sitio al que has ido, aparecerá un corazón en la portada.' : 'Guarda restaurantes y lugares que quieras conocer.')}`;
   },
 };
 
@@ -154,7 +148,7 @@ function pintar() {
   menu.hidden = !e.uid;
   if (e.uid === undefined) return;
   if (!e.uid) {
-    if (!$('#entrar')) vista.innerHTML = `<div class="portada">${sauce(9)}<h1>Our Way</h1></div><form id="entrar" data-f="entrar"><label>Correo<input name="correo" type="email" autocomplete="username" required></label><label>Contraseña<input name="clave" type="password" autocomplete="current-password" required></label><p class="error" role="alert"></p><button class="boton">Entrar</button></form>`;
+    if (!$('#entrar')) vista.innerHTML = `<div class="portada">${bubuDudu(9)}<h1>Our Way</h1></div><form id="entrar" data-f="entrar"><label>Correo<input name="correo" type="email" autocomplete="username" required></label><label>Contraseña<input name="clave" type="password" autocomplete="current-password" required></label><p class="error" role="alert"></p><button class="boton">Entrar</button></form>`;
     return;
   }
   if (e.detalle && !actual()) e.detalle = null;
@@ -228,7 +222,7 @@ const unir = (col, id) => id && e[col].find(x => x.id === id);
 const HOJAS = {
   plan(id) {
     const p = unir('planes', id) ?? { fecha: e.tab === 'planes' ? e.dia : '' };
-    abrirHoja(id ? 'Editar plan' : 'Nuevo plan', `${campo('¿Qué hacemos?', 'titulo', p.titulo, 'required maxlength="100"')}<div class="par">${campo('Día', 'fecha', p.fecha, 'type="date"')}${campo('Hora', 'hora', p.hora, 'type="time"')}</div>${area('Nota', 'nota', p.nota)}
+    abrirHoja(id ? 'Editar plan' : 'Nuevo plan', `${campo('¿Qué te apetece hacer?', 'titulo', p.titulo, 'required maxlength="100"')}<div class="par">${campo('Día', 'fecha', p.fecha, 'type="date"')}${campo('Hora', 'hora', p.hora, 'type="time"')}</div>${area('Nota', 'nota', p.nota)}
 ${p.id && p.fecha ? `<button type="button" class="boton dos" data-a="ics" data-id="${p.id}">Añadir al calendario del iPhone</button>` : ''}`, {
       borrar: id, guardar(d) {
         if (d.hora && !d.fecha) return 'Elige también el día.';
@@ -250,7 +244,7 @@ ${p.id && p.fecha ? `<button type="button" class="boton dos" data-a="ics" data-i
   sitio(id) {
     const s = unir('sitios', id) ?? { tipo: 'comer' };
     abrirHoja(id ? 'Editar sitio' : 'Nuevo sitio', `${campo('Nombre', 'nombre', s.nombre, 'required maxlength="100"')}<label>¿Para qué?<select name="tipo"><option value="comer">Para comer</option><option value="visitar" ${s.tipo === 'visitar' ? 'selected' : ''}>Para visitar</option></select></label>
-${campo('Enlace de Google Maps', 'mapa', s.mapa, 'placeholder="Compartir → Copiar enlace" autocapitalize="off"')}${campo('Día que fuimos', 'visitado', s.visitado ?? (e.visitados && !id ? isoDia() : ''), `type="date" max="${isoDia()}"`)}${area('Nota', 'nota', s.nota)}`, {
+${campo('Enlace de Google Maps', 'mapa', s.mapa, 'placeholder="Compartir → Copiar enlace" autocapitalize="off"')}${campo('Día de la visita', 'visitado', s.visitado ?? (e.visitados && !id ? isoDia() : ''), `type="date" max="${isoDia()}"`)}${area('Nota', 'nota', s.nota)}`, {
       borrar: id, guardar(d) {
         d.mapa = enlaceMapa(d.mapa);
         if (d.mapa === null) return 'Ese enlace no es de Google Maps. Déjalo vacío y se buscará por el nombre.';
@@ -282,7 +276,7 @@ const ACCIONES = {
   quitar: ruta => guardarEn('viajes', e.detalle.id, { [ruta]: datos.QUITAR }),
   diaviaje(d) {
     const { id } = e.detalle;
-    abrirHoja(fechaBonita(d), area('¿Qué haremos?', 'texto', actual().dias?.[d]), { guardar: f => guardarEn('viajes', id, { [`dias.${d}`]: f.texto || datos.QUITAR }) });
+    abrirHoja(fechaBonita(d), area('Plan del día', 'texto', actual().dias?.[d]), { guardar: f => guardarEn('viajes', id, { [`dias.${d}`]: f.texto || datos.QUITAR }) });
   },
   fuimos() {
     const { id } = e.detalle;
@@ -300,11 +294,11 @@ const ACCIONES = {
   portada: () => pedirFoto('ajustes', 'pareja'),
   azar(anterior) {
     const hoy = isoDia();
-    const todo = [...e.planes.filter(p => !p.hecho && (!p.fecha || p.fecha === hoy)).map(p => ({ id: p.id, t: p.titulo, a: 'plan', s: 'De vuestros planes' })),
+    const todo = [...e.planes.filter(p => !p.hecho && (!p.fecha || p.fecha === hoy)).map(p => ({ id: p.id, t: p.titulo, a: 'plan', s: 'De la lista de planes' })),
       ...e.sitios.filter(s => !s.visitado).map(s => ({ id: s.id, t: s.nombre, a: 'abrir', s: s.tipo === 'comer' ? 'Para comer' : 'Para visitar' }))];
     const otras = todo.filter(x => x.id !== anterior), x = (otras.length ? otras : todo)[Math.floor(Math.random() * (otras.length || todo.length))];
     abrirHoja('¿Qué hacemos hoy?', x ? `<div class="carta centro" aria-live="polite"><p class="r" style="font-size:24px">${esc(x.t)}</p><p class="s">${x.s}</p></div><button type="button" class="boton" data-a="${x.a}" data-id="${x.id}">¡Venga, vamos!</button>${otras.length ? `<button type="button" class="boton dos" data-a="azar" data-id="${x.id}">Otra idea</button>` : ''}`
-      : nada('Añadid planes sin fecha o sitios por probar, y aquí saldrá uno al azar.'));
+      : nada('Añade planes sin fecha o sitios por probar, y aquí saldrá uno al azar.'));
   },
   cielo() {
     const p = pareja();

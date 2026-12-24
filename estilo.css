@@ -1,7 +1,7 @@
 :root { --fondo:#F6F7FE; --carta:#fff; --tinta:#1D1F5A; --suave:#5A5890; --boton:#3F3381; --sobre:#fff; --lila:#EEE0F9; --cielo:#D6EEFB; --azul:#2868C6; --linea:#DDDDF2; --mal:#B3264E;
-  --hoja1:#CBA2EA; --hoja2:#91D2F4; --copa:#DCC1F2; --tronco:#3F3381; --luz:#fff; --redonda:Fredoka,ui-rounded,system-ui,sans-serif; color-scheme:light }
+  --hoja1:#CBA2EA; --redonda:Fredoka,ui-rounded,system-ui,sans-serif; color-scheme:light }
 :root[data-tema=noche] { --fondo:#101C35; --carta:#1D2850; --tinta:#F0EEFF; --suave:#B9BBE0; --boton:#CBA2EA; --sobre:#1D1F5A; --lila:#3F3381; --cielo:#1C4478; --azul:#91D2F4; --linea:#34406F; --mal:#FF9DB8;
-  --hoja1:#9A78CE; --hoja2:#5C9BD8; --copa:#B492DE; --tronco:#5B4BA8; --luz:#FFF3B8; color-scheme:dark }
+  --hoja1:#9A78CE; color-scheme:dark }
 * { box-sizing:border-box }
 [hidden] { display:none !important }
 html { background:var(--fondo); -webkit-text-size-adjust:100% }
@@ -34,9 +34,9 @@ svg.i { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2;
 summary { font-family:var(--redonda); color:var(--suave); margin-top:20px; min-height:44px; align-content:center; cursor:pointer }
 
 .portada { text-align:center }
-.sauce { width:100%; max-height:46dvh; display:block }
-.sauce .noche { opacity:0; transition:opacity 1s }
-[data-tema=noche] .sauce .noche { opacity:1 }
+.ositos { width:100%; max-height:46dvh; display:block }
+.ositos .noche { opacity:0; transition:opacity 1s }
+[data-tema=noche] .ositos .noche { opacity:1 }
 .dias { display:inline-flex; align-items:center; gap:12px; font-size:24px !important; color:var(--tinta) !important; margin-bottom:6px }
 .dias img { width:52px; height:52px; border-radius:50%; object-fit:cover; border:3px solid var(--carta) }
 .dias small { display:block; font-family:Nunito,ui-rounded,sans-serif; font-weight:400 }
